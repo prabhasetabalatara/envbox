@@ -1,0 +1,10 @@
+{
+  "name": "envbox",
+  "version": "0.1.0",
+  "description": "Encrypted, versioned env storage on your own server",
+  "type": "module",
+  "bin": { "envbox": "cli.js" },
+  "files": ["cli.js"],
+  "engines": { "node": ">=20.12" },
+  "license": "MIT"
+}
