@@ -1,10 +1,10 @@
-# envbox
+# envku
 
-    npx envbox setup https://catatanmu.web.id
-    npx envbox push proyek-a -m "pesan"
-    npx envbox pull proyek-a@2
-    npx envbox run proyek-a -- npm run dev
-    npx envbox list | log proyek-a | example
+    npx envku setup https://catatanmu.web.id
+    npx envku push proyek-a -m "pesan"
+    npx envku pull proyek-a@2
+    npx envku run proyek-a -- npm run dev
+    npx envku list | log proyek-a | example
 
 ## Kontrak API server
 

@@ -7,14 +7,14 @@ import { spawn } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-const CONFIG = join(homedir(), '.envbox.json')
-const HELP = `envbox setup <url>
-envbox push <proyek> [-m "pesan"]
-envbox pull <proyek>[@versi]
-envbox run <proyek>[@versi] -- <perintah>
-envbox list
-envbox log <proyek>
-envbox example
+const CONFIG = join(homedir(), '.envku.json')
+const HELP = `envku setup <url>
+envku push <proyek> [-m "pesan"]
+envku pull <proyek>[@versi]
+envku run <proyek>[@versi] -- <perintah>
+envku list
+envku log <proyek>
+envku example
 Opsi: --server <url>`
 
 class Fail extends Error {}
@@ -37,9 +37,9 @@ function checkUrl(url) {
   return url.replace(/\/+$/, '')
 }
 
-// Password dibaca tanpa ditampilkan. ENVBOX_PASSWORD hanya untuk otomatisasi.
+// Password dibaca tanpa ditampilkan. ENVKU_PASSWORD hanya untuk otomatisasi.
 function askPassword() {
-  if (process.env.ENVBOX_PASSWORD) return process.env.ENVBOX_PASSWORD
+  if (process.env.ENVKU_PASSWORD) return process.env.ENVKU_PASSWORD
   if (!process.stdin.isTTY) fail('Butuh terminal interaktif untuk password')
   return new Promise((resolve) => {
     const rl = createInterface({ input: process.stdin, output: process.stderr, terminal: true })
@@ -84,7 +84,7 @@ function decrypt(blob, password, name) {
 
 async function connect(server) {
   const url = server ?? (existsSync(CONFIG) ? JSON.parse(readFileSync(CONFIG, 'utf8')).server : null)
-  if (!url) fail('Belum ada server. Jalankan: envbox setup <url>')
+  if (!url) fail('Belum ada server. Jalankan: envku setup <url>')
   const base = checkUrl(url)
   const password = await askPassword()
   const token = derive(password, 'envbox-auth-v1').toString('hex')
@@ -110,10 +110,10 @@ async function main() {
   const message = option('-m') ?? ''
   const [cmd, target] = argv
 
-  if (!cmd || cmd === 'help' || cmd === '--help') return console.log(HELP)
+  if (!cmd || ['help', '-h', '--help'].includes(cmd)) return console.log(HELP)
 
   if (cmd === 'setup') {
-    if (!target) fail('Contoh: envbox setup https://catatanmu.web.id')
+    if (!target) fail('Contoh: envku setup https://catatanmu.web.id')
     writeFileSync(CONFIG, JSON.stringify({ server: checkUrl(target) }), { mode: 0o600 })
     return console.log('Server disimpan')
   }
@@ -140,7 +140,7 @@ async function main() {
 
   // Cek input sebelum meminta password
   if (cmd === 'push' && !existsSync('.env')) fail('.env tidak ditemukan')
-  if (cmd === 'run' && !command.length) fail('Contoh: envbox run proyek-a -- npm run dev')
+  if (cmd === 'run' && !command.length) fail('Contoh: envku run proyek-a -- npm run dev')
 
   const { api, password } = await connect(server)
 
@@ -169,7 +169,7 @@ async function main() {
   }
 
   const env = { ...process.env, ...parseEnv(text) }
-  delete env.ENVBOX_PASSWORD
+  delete env.ENVKU_PASSWORD
   const child = spawn(command[0], command.slice(1), { env, stdio: 'inherit', shell: process.platform === 'win32' })
   child.on('error', (e) => { console.error(e.message); process.exitCode = 1 })
   child.on('exit', (code) => { process.exitCode = code ?? 1 })
