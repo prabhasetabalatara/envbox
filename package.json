@@ -1,5 +1,5 @@
 {
-  "name": "envbox",
+  "name": "myenv",
   "version": "0.1.0",
   "description": "Encrypted, versioned env storage on your own server",
   "type": "module",
